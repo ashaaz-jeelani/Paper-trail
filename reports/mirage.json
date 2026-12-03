@@ -1,0 +1,171 @@
+{
+  "company": "Mirage Textiles Ltd (fictional)",
+  "piotroski": 4,
+  "beneish": -1.0404800399673917,
+  "altman": 13.224344538153485,
+  "flags": [
+    {
+      "key": "cash_conversion",
+      "title": "Profits are not turning into cash",
+      "severity": "high",
+      "evidence": "Operating cash flow over FY2021-FY2025 was \u20b9-300 cr against net profit of \u20b95,969 cr, a conversion of -5%.",
+      "since": null
+    },
+    {
+      "key": "receivable_days",
+      "title": "Customers are taking far longer to pay",
+      "severity": "medium",
+      "evidence": "Debtor days rose from 150 in FY2022 to 285 in FY2025.",
+      "since": 2021
+    },
+    {
+      "key": "other_income",
+      "title": "A large share of profit comes from other income",
+      "severity": "medium",
+      "evidence": "Other income was 32% of profit before tax in FY2025, against 5% in FY2016.",
+      "since": 2022
+    },
+    {
+      "key": "cwip_buildup",
+      "title": "Capital work in progress keeps growing",
+      "severity": "medium",
+      "evidence": "CWIP grew from \u20b9390 cr to \u20b9905 cr in three years, now 60% of net block.",
+      "since": null
+    },
+    {
+      "key": "debt_outpacing_sales",
+      "title": "Borrowings are growing much faster than sales",
+      "severity": "medium",
+      "evidence": "Over five years borrowings grew 6.8x while sales grew 3.4x.",
+      "since": null
+    },
+    {
+      "key": "low_tax_rate",
+      "title": "Effective tax rate is unusually low",
+      "severity": "medium",
+      "evidence": "Average tax rate over the last five years was 11%, against a statutory rate near 25%.",
+      "since": null
+    },
+    {
+      "key": "equity_dilution",
+      "title": "Shareholders are being diluted",
+      "severity": "medium",
+      "evidence": "Share count rose 60% in five years.",
+      "since": null
+    },
+    {
+      "key": "dividend_without_cash",
+      "title": "Dividends paid in years with negative operating cash flow",
+      "severity": "high",
+      "evidence": "Dividends were paid in FY2023, FY2024, FY2025 while operating cash flow was negative.",
+      "since": 2023
+    },
+    {
+      "key": "profit_cash_divergence",
+      "title": "Profit and operating cash flow are moving apart",
+      "severity": "high",
+      "evidence": "Net profit rose from \u20b9518 cr to \u20b92,056 cr while operating cash flow went from \u20b981 cr to \u20b9-288 cr.",
+      "since": null
+    },
+    {
+      "key": "soft_assets",
+      "title": "Hard-to-verify assets are growing",
+      "severity": "medium",
+      "evidence": "Other assets outside receivables, inventory and cash went from 4% to 10% of total assets in five years.",
+      "since": null
+    },
+    {
+      "key": "beneish",
+      "title": "Beneish M-score signals likely earnings manipulation",
+      "severity": "high",
+      "evidence": "M-score is -1.04 in FY2025 (threshold -1.78), above the threshold since FY2021.",
+      "since": 2021
+    }
+  ],
+  "valuation": {
+    "inputs": {
+      "revenue": 7771.35,
+      "growth": 0.27976476231315917,
+      "growth_sd": 0.04,
+      "margin": 0.22137385119373876,
+      "margin_sd": 0.025,
+      "reinvest": 1.2908737342283536,
+      "tax": 0.15,
+      "wacc": 0.11901118336429899,
+      "terminal_g": 0.05,
+      "roic": 0.20724877096841374,
+      "ke": 0.12,
+      "kd": 0.105,
+      "weight_debt": 0.03215663855938259,
+      "net_debt": 2017.1599999999999,
+      "shares_cr": 16.0,
+      "price": 5079.0
+    },
+    "base": 1526.8182228402668,
+    "implied_growth": 0.6952545684690623,
+    "sensitivity": {
+      "grid": [
+        [
+          2235.128784092193,
+          2412.9875197300235,
+          2627.518741127087,
+          2891.2035786678116,
+          3222.922089625361
+        ],
+        [
+          1735.009187019577,
+          1846.7026860434132,
+          1977.6217059057042,
+          2133.0912494319173,
+          2320.608589303408
+        ],
+        [
+          1371.194494690648,
+          1443.8355729563996,
+          1527.2429494273313,
+          1623.9281631829158,
+          1737.2532116124207
+        ],
+        [
+          1097.031822264774,
+          1145.2676561561368,
+          1199.8071942100523,
+          1261.9189353493316,
+          1333.2383473483715
+        ],
+        [
+          884.7768738095575,
+          917.1000641364387,
+          953.2221973382223,
+          993.814228455826,
+          1039.7164056523832
+        ]
+      ],
+      "wacc": [
+        0.099,
+        0.109,
+        0.119,
+        0.129,
+        0.139
+      ],
+      "terminal_g": [
+        0.04,
+        0.045,
+        0.05,
+        0.055,
+        0.06
+      ]
+    }
+  },
+  "mc": {
+    "n": 20000,
+    "p5": 809.9665711955629,
+    "p10": 946.9832028681473,
+    "p25": 1188.7596501596038,
+    "p50": 1517.5177909838662,
+    "p75": 1920.4851606239854,
+    "p90": 2387.8926447899726,
+    "p95": 2708.321265749872,
+    "prob_above_price": 0.0006
+  }
+}

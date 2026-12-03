@@ -1,0 +1,28 @@
+{
+  "Northwind Industries Ltd (fictional)": {
+    "flags": [],
+    "beneish_manipulator_years": []
+  },
+  "Mirage Textiles Ltd (fictional)": {
+    "flags": [
+      "cash_conversion",
+      "receivable_days",
+      "other_income",
+      "cwip_buildup",
+      "debt_outpacing_sales",
+      "low_tax_rate",
+      "equity_dilution",
+      "dividend_without_cash",
+      "profit_cash_divergence",
+      "beneish",
+      "soft_assets"
+    ],
+    "beneish_manipulator_years": [
+      2021,
+      2022,
+      2023,
+      2024,
+      2025
+    ]
+  }
+}

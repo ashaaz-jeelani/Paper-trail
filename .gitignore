@@ -1,0 +1,23 @@
+# Python
+__pycache__/
+.pytest_cache/
+
+# Secrets and local settings
+.env
+settings.local.json
+
+# Your Screener.in downloads (not redistributed)
+data/**/*.xlsx
+
+# Generated output: keep only the fictional sample reports in the repo
+reports/*
+!reports/mirage.html
+!reports/mirage.json
+!reports/northwind.html
+!reports/northwind.json
+powerbi/*.csv
+powerbi/*.pbix
+
+# Local machine files
+papertrail.log
+*.lnk

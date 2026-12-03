@@ -1,0 +1,262 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Paper Trail · Forensic Equity Analysis</title><link rel="icon" href="/icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;500;600;700&family=Source+Serif+4:ital,wght@0,400;0,600;0,700;1,400&display=swap" rel="stylesheet">
+<style>
+:root{--navy:#0a2240;--navy2:#0f2d52;--navy3:#163a66;--gold:#b08d47;--gold2:#d8bd85;--ivory:#f7f5f0;--paper:#fff;--ink:#111827;--ink2:#3d4554;--ink3:#6b7280;--rule:#dcdfe5;--hair:#eceef2;
+ --good:#11603b;--goodbg:#e8f4ec;--warn:#9a5b00;--warnbg:#fcf2e1;--crit:#b42318;--critbg:#fdecea}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{font:14px/1.55 "Source Sans 3","Segoe UI",system-ui,sans-serif;color:var(--ink);background:var(--ivory);-webkit-font-smoothing:antialiased;font-feature-settings:"tnum" 1,"lnum" 1;display:flex}
+.serif{font-family:"Source Serif 4",Georgia,serif}
+button{font:inherit;cursor:pointer}
+/* sidebar */
+aside{width:296px;flex:0 0 296px;background:linear-gradient(180deg,var(--navy) 0%,#081a33 100%);color:#e8edf5;display:flex;flex-direction:column;min-height:100vh;position:sticky;top:0;height:100vh}
+.brand{padding:30px 28px 22px;border-bottom:1px solid rgba(255,255,255,.08)}
+.mark{display:flex;align-items:center;gap:12px}
+.mono{width:38px;height:38px;border:1px solid var(--gold);display:grid;place-items:center;font:600 21px "Source Serif 4",serif;color:var(--gold2)}
+.word{font:600 25px/1 "Source Serif 4",serif;letter-spacing:.005em;color:#fff}
+.tag{font:italic 400 13.5px/1.4 "Source Serif 4",serif;color:#9fb0c8;margin-top:12px}
+.goldrule{height:1px;background:linear-gradient(90deg,var(--gold),transparent);margin-top:16px}
+.nav{padding:18px 16px 6px}
+.nav button{width:100%;display:flex;align-items:center;gap:10px;background:none;border:0;color:#c9d4e4;padding:10px 12px;font-weight:600;font-size:14px;text-align:left;border-left:2px solid transparent}
+.nav button.on{background:rgba(255,255,255,.06);color:#fff;border-left-color:var(--gold)}
+.nav svg{width:16px;height:16px;stroke:currentColor;fill:none;stroke-width:1.6}
+.cov{padding:14px 16px;flex:1;overflow:auto}
+.cov h5{font-size:10.5px;font-weight:700;letter-spacing:.18em;text-transform:uppercase;color:#7f91ab;padding:0 12px 8px}
+.ci{width:100%;display:grid;grid-template-columns:8px 1fr auto;gap:10px;align-items:center;background:none;border:0;color:#dbe3ef;padding:9px 12px;text-align:left;border-radius:2px}
+.ci:hover,.ci.on{background:rgba(255,255,255,.06)}
+.ci .d{width:8px;height:8px;border-radius:50%}
+.ci .n{font-size:13.5px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ci .m{font-size:11.5px;color:#8ea0ba}
+.ci .s{font-size:11.5px;color:#8ea0ba;white-space:nowrap}
+.empty{font-size:12.5px;color:#7f91ab;padding:4px 12px;font-style:italic}
+.foot{padding:16px 28px 22px;border-top:1px solid rgba(255,255,255,.08);font-size:12px;color:#8ea0ba}
+.foot b{color:#dbe3ef;font-weight:600}
+.dot{display:inline-block;width:7px;height:7px;border-radius:50%;margin-right:6px;vertical-align:1px}
+/* main */
+main{flex:1;min-width:0}
+.top{height:58px;display:flex;align-items:center;justify-content:space-between;padding:0 40px;border-bottom:1px solid var(--rule);background:var(--paper)}
+.crumb{font-size:12.5px;color:var(--ink3);letter-spacing:.04em}.crumb b{color:var(--navy);font-weight:600}
+.topr{font-size:12px;color:var(--ink3);display:flex;gap:18px}
+.wrap{max-width:1120px;margin:0 auto;padding:38px 40px 70px}
+.eyebrow{font-size:11px;font-weight:700;letter-spacing:.18em;text-transform:uppercase;color:var(--gold)}
+h1{font:600 36px/1.12 "Source Serif 4",serif;color:var(--navy);margin:8px 0 10px;letter-spacing:-.01em}
+.lede{font-size:16px;color:var(--ink2);max-width:760px}
+.card{background:var(--paper);border:1px solid var(--rule);box-shadow:0 1px 2px rgba(10,34,64,.04)}
+.grid{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:22px;margin-top:28px}
+/* dropzone */
+.grid>.card:first-child{display:flex;flex-direction:column}
+.drop{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:46px 30px;text-align:center;border:1.5px dashed #b8c1cf;background:linear-gradient(180deg,#fff,#fbfaf7);transition:.15s;cursor:pointer;position:relative}
+.drop.over{border-color:var(--gold);background:#fffaf0}
+.drop svg{width:46px;height:46px;stroke:var(--navy);fill:none;stroke-width:1.2;margin-bottom:12px}
+.drop h3{font:600 20px "Source Serif 4",serif;color:var(--navy)}
+.drop p{color:var(--ink3);margin-top:4px}
+.drop u{color:var(--navy);text-decoration-color:var(--gold);text-underline-offset:3px}
+.file{display:none;align-items:center;gap:14px;padding:16px 18px;border-top:1px solid var(--hair)}
+.file.on{display:flex}
+.xl{width:38px;height:44px;background:#1d6f42;color:#fff;font:700 11px "Source Sans 3";display:grid;place-items:end center;padding-bottom:6px;clip-path:polygon(0 0,72% 0,100% 22%,100% 100%,0 100%)}
+.file .fn{font-weight:600}.file .fs{font-size:12px;color:var(--ink3)}
+.file button{margin-left:auto;background:none;border:1px solid var(--rule);padding:6px 12px;color:var(--ink2);font-size:12.5px}
+.params{padding:22px 24px}
+.params h4,.panel h4{font-size:11px;font-weight:700;letter-spacing:.16em;text-transform:uppercase;color:var(--navy);padding-bottom:8px;border-bottom:2px solid var(--navy);margin-bottom:12px}
+.field{display:flex;justify-content:space-between;align-items:center;padding:11px 0;border-bottom:1px solid var(--hair)}
+.field label{font-weight:600;color:var(--ink2)} .field small{display:block;font-size:11.5px;color:var(--ink3);font-weight:400}
+.num{display:flex;align-items:center;border:1px solid var(--rule)} .num input{width:64px;border:0;padding:7px 8px;font:600 14px "Source Sans 3";text-align:right;color:var(--ink);background:none;outline:none} .num span{padding:0 9px;color:var(--ink3);border-left:1px solid var(--hair)}
+.tg{width:42px;height:24px;border-radius:12px;background:#cfd5de;position:relative;border:0;transition:.15s;flex:0 0 auto}
+.tg:after{content:"";position:absolute;left:3px;top:3px;width:18px;height:18px;border-radius:50%;background:#fff;transition:.15s;box-shadow:0 1px 2px rgba(0,0,0,.2)}
+.tg.on{background:var(--navy)} .tg.on:after{left:21px} .tg:disabled{opacity:.45;cursor:not-allowed}
+.go{width:100%;margin-top:18px;background:var(--navy);color:#fff;border:0;padding:14px 18px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;font-size:13px;display:flex;justify-content:space-between;align-items:center;border-bottom:3px solid var(--gold)}
+.go:hover{background:var(--navy3)} .go:disabled{background:#9aa6b8;border-bottom-color:#9aa6b8;cursor:not-allowed}
+.how{display:grid;grid-template-columns:repeat(4,1fr);margin-top:22px;border-top:1px solid var(--rule)}
+.how div{padding:16px 18px 4px 0} .how div+div{padding-left:18px;border-left:1px solid var(--hair)}
+.how i{font:italic 600 15px "Source Serif 4",serif;color:var(--gold)} .how b{display:block;font:600 16px "Source Serif 4",serif;color:var(--navy);margin:2px 0}
+.how span{font-size:13px;color:var(--ink3)}
+/* running */
+.run{padding:28px 30px;margin-top:26px}
+.runh{display:flex;justify-content:space-between;align-items:baseline}
+.runh h3{font:600 22px "Source Serif 4",serif;color:var(--navy)} .clock{font:600 13px "Source Sans 3";color:var(--ink3)}
+.bar{height:3px;background:var(--hair);margin:16px 0 8px;overflow:hidden}.bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--navy),var(--gold));transition:width .4s}
+.st{display:grid;grid-template-columns:28px 1fr auto;gap:14px;align-items:center;padding:13px 0;border-bottom:1px solid var(--hair)}
+.st .ic{width:24px;height:24px;border-radius:50%;border:1.5px solid #c4cbd6;display:grid;place-items:center}
+.st.now .ic{border-color:var(--gold);border-top-color:transparent;animation:spin .8s linear infinite}
+.st.ok .ic{background:var(--navy);border-color:var(--navy)} .st.ok .ic:after{content:"";width:9px;height:5px;border-left:2px solid #fff;border-bottom:2px solid #fff;transform:rotate(-45deg) translate(1px,-1px)}
+.st.skip{opacity:.45}
+.st b{font-weight:600;color:var(--ink)} .st span{display:block;font-size:12.5px;color:var(--ink3)} .st em{font-style:normal;font-size:12px;color:var(--ink3)}
+@keyframes spin{to{transform:rotate(360deg)}}
+.err{margin-top:16px;padding:14px 16px;background:var(--critbg);border-left:4px solid var(--crit);color:var(--crit);font-weight:600}
+/* results */
+.rhead{display:flex;justify-content:space-between;align-items:flex-end;gap:20px;flex-wrap:wrap;padding-bottom:18px;border-bottom:2px solid var(--navy)}
+.rhead h1{margin:6px 0 4px}
+.meta{font-size:13px;color:var(--ink3)}
+.badge{display:inline-flex;align-items:center;gap:8px;padding:9px 16px;font-size:12px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;border:1px solid}
+.b-good{color:var(--good);background:var(--goodbg);border-color:#9fcfb1}.b-warn{color:var(--warn);background:var(--warnbg);border-color:#e7c48b}.b-crit{color:var(--crit);background:var(--critbg);border-color:#efaaa3}
+.kpis{display:grid;grid-template-columns:repeat(6,1fr);margin-top:20px;border:1px solid var(--rule);background:var(--paper)}
+.kpi{padding:16px 18px;border-right:1px solid var(--hair)}.kpi:last-child{border-right:0}
+.kpi span{display:block;font-size:10.5px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--ink3)}
+.kpi b{display:block;font:600 25px/1.25 "Source Serif 4",serif;color:var(--navy);margin-top:4px}
+.kpi small{font-size:12px;color:var(--ink3)}
+.dl{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-top:18px}
+.dlb{display:flex;align-items:center;gap:12px;padding:14px 16px;background:var(--paper);border:1px solid var(--rule);text-decoration:none;color:var(--ink);transition:.12s}
+.dlb:hover{border-color:var(--navy);box-shadow:0 4px 14px rgba(10,34,64,.08)}
+.fi{width:34px;height:40px;display:grid;place-items:end center;padding-bottom:5px;font:700 9.5px "Source Sans 3";color:#fff;clip-path:polygon(0 0,72% 0,100% 22%,100% 100%,0 100%)}
+.dlb b{display:block;font-weight:600;font-size:13.5px} .dlb small{font-size:12px;color:var(--ink3)}
+.prev{margin-top:22px}
+.prevh{display:flex;justify-content:space-between;align-items:center;padding:12px 16px;background:var(--navy);color:#fff;font-size:11px;font-weight:700;letter-spacing:.16em;text-transform:uppercase}
+.prevh a{color:var(--gold2);text-decoration:none;letter-spacing:.08em}
+iframe{width:100%;height:1150px;border:0;display:block;background:#eef0f3}
+.again{margin-top:22px;background:none;border:1px solid var(--navy);color:var(--navy);padding:11px 18px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;font-size:12px}
+.hide{display:none!important}
+.note{font-size:12px;color:var(--ink3);margin-top:10px}
+</style></head>
+<body>
+<aside>
+  <div class="brand"><div class="mark"><div class="mono">P</div><div class="word">Paper Trail</div></div>
+    <div class="tag">Forensic equity analysis. Every number, followed back to its source.</div><div class="goldrule"></div></div>
+  <div class="nav"><button class="on" id="navNew"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>New analysis</button></div>
+  <div class="cov"><h5>Coverage</h5><div id="hist"><div class="empty">No companies analysed yet.</div></div></div>
+  <div class="foot"><div style="font-size:11px;margin-bottom:8px">* fictional test company</div><div id="cfg"><span class="dot" style="background:#7f91ab"></span>Checking Claude…</div><div style="margin-top:8px">Built by <b>Ashaaz Jeelani</b></div></div>
+</aside>
+<main>
+  <div class="top"><div class="crumb">Paper Trail / <b id="crumb">New analysis</b></div><div class="topr"><span id="today"></span><span>Local session · runs on this machine</span></div></div>
+  <div class="wrap">
+
+  <!-- UPLOAD -->
+  <section id="vUpload">
+    <div class="eyebrow">New analysis</div>
+    <h1>Analyse a listed company</h1>
+    <p class="lede">Upload the Excel file from Screener.in's <b>Export to Excel</b>. Paper Trail reads ten years of statements, runs fifteen forensic checks and three academic scores, values the business across 20,000 simulated futures, and writes the research note.</p>
+    <div class="grid">
+      <div class="card">
+        <div class="drop" id="drop"><svg viewBox="0 0 48 48"><path d="M14 30v8h20v-8M24 10v20M16 18l8-8 8 8"/></svg>
+          <h3>Drop the Screener.in export here</h3><p>or <u>browse files</u> · .xlsx up to 25 MB</p>
+          <input type="file" id="fileIn" accept=".xlsx" hidden></div>
+        <div class="file" id="fileRow"><div class="xl">XLSX</div><div><div class="fn" id="fn"></div><div class="fs" id="fs"></div></div><button id="rm">Remove</button></div>
+      </div>
+      <div class="card params">
+        <h4>Parameters</h4>
+        <div class="field"><label>Cost of equity<small>WACC is built from this and the company's own debt</small></label><div class="num"><input id="ke" value="12.0"><span>%</span></div></div>
+        <div class="field"><label>Terminal growth<small>Long-run nominal growth after year ten</small></label><div class="num"><input id="tg" value="5.0"><span>%</span></div></div>
+        <div class="field" style="border:0"><label>Claude investment summary<small id="clNote">Every figure checked against the model</small></label><button class="tg on" id="cl"></button></div>
+        <button class="go" id="go" disabled><span>Run analysis</span><span>→</span></button>
+        <div class="note">Files stay on this computer. Only the computed figures are sent to Claude, and only when the summary is on.</div>
+      </div>
+    </div>
+    <div class="how"><div><i>i.</i><b>Parse</b><span>Ten years of P&amp;L, balance sheet and cash flow</span></div><div><i>ii.</i><b>Screen</b><span>15 checks, Beneish, Piotroski, Altman</span></div>
+      <div><i>iii.</i><b>Value</b><span>20,000-path DCF on the company's own WACC</span></div><div><i>iv.</i><b>Explain</b><span>Research note, HTML, JSON and Power BI tables</span></div></div>
+  </section>
+
+  <!-- RUNNING -->
+  <section id="vRun" class="hide">
+    <div class="eyebrow">Analysis in progress</div>
+    <h1 id="runTitle">Analysing</h1>
+    <div class="card run">
+      <div class="runh"><h3>Pipeline</h3><span class="clock" id="clock">0.0 s</span></div>
+      <div class="bar"><i id="barI"></i></div>
+      <div id="steps"></div>
+      <div id="err" class="err hide"></div>
+    </div>
+  </section>
+
+  <!-- RESULTS -->
+  <section id="vRes" class="hide">
+    <div class="rhead"><div><div class="eyebrow">Research note</div><h1 id="rName"></h1><div class="meta" id="rMeta"></div></div><div id="rBadge"></div></div>
+    <div class="kpis" id="kpis"></div>
+    <div class="dl" id="dl"></div>
+    <div class="card prev"><div class="prevh"><span>Research note preview</span><a id="openFull" target="_blank">Open full screen ↗</a></div><iframe id="frame"></iframe></div>
+    <button class="again" id="again">Analyse another company</button>
+  </section>
+  </div>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const STEPS=[["parse","Parse statements","Read the Data Sheet: ten years of P&L, balance sheet and cash flow"],
+ ["screen","Forensic screen","Fifteen checks plus the Beneish, Piotroski and Altman scores"],
+ ["value","Valuation","Discounted cash flow, 20,000 Monte Carlo paths, reverse DCF"],
+ ["explain","Investment summary","Claude drafts the note; every figure is traced to the model"],
+ ["report","Compose research note","Institutional-format HTML report and JSON data file"],
+ ["powerbi","Power BI tables","Seven tidy tables refreshed for the dashboard"]];
+let file=null, claude=false, current=null;
+$('today').textContent=new Date().toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
+const fmt=(v,d=0)=>v==null?'–':Number(v).toLocaleString('en-IN',{maximumFractionDigits:d,minimumFractionDigits:d});
+const pct=(v,d=0)=>v==null?'–':(v*100).toFixed(d)+'%';
+const KEEP=['HDFC','TCS','AMC','ICICI','SBI','LIC','NTPC','ONGC','ITC','HUL','IT','BI'];
+const nice=n=>(n||'').replace(/\b([A-Z])([A-Z&]+)\b/g,(m,a,b)=>KEEP.includes(m)?m:a+b.toLowerCase()).replace(/\s*\b(Ltd|Limited)\b\.?/g,' Ltd').replace(/\s+/g,' ').trim();
+const short=n=>nice(n).replace(/ Ltd\b/,'').replace(/ \(fictional\)/,' *');
+const ratingCls=r=>r==='High risk'?'crit':r==='Elevated risk'?'warn':'good';
+const dotCol=r=>r==='High risk'?'#e0675b':r==='Elevated risk'?'#e0a54a':'#5bbf86';
+
+fetch('/api/config').then(r=>r.json()).then(c=>{claude=c.claude;
+  $('cfg').innerHTML=`<span class="dot" style="background:${c.claude?'#5bbf86':'#e0a54a'}"></span>Claude summary ${c.claude?'available':'off: no API key'}`;
+  if(!c.claude){$('cl').classList.remove('on');$('cl').disabled=true;$('clNote').textContent='No API key found; the note will use key points instead';}});
+$('cl').onclick=()=>$('cl').classList.toggle('on');
+
+function setFile(f){ if(!f) return; if(!/\.xlsx$/i.test(f.name)){alert('Please choose the .xlsx file from Screener.in Export to Excel.');return;}
+  file=f; $('fn').textContent=f.name; $('fs').textContent=(f.size/1024).toFixed(0)+' KB · Screener.in export'; $('fileRow').classList.add('on'); $('go').disabled=false; }
+$('drop').onclick=()=>$('fileIn').click(); $('fileIn').onchange=e=>setFile(e.target.files[0]);
+['dragenter','dragover'].forEach(ev=>$('drop').addEventListener(ev,e=>{e.preventDefault();$('drop').classList.add('over')}));
+['dragleave','drop'].forEach(ev=>$('drop').addEventListener(ev,e=>{e.preventDefault();$('drop').classList.remove('over')}));
+$('drop').addEventListener('drop',e=>setFile(e.dataTransfer.files[0]));
+$('rm').onclick=()=>{file=null;$('fileRow').classList.remove('on');$('go').disabled=true;$('fileIn').value='';};
+
+function show(v){['vUpload','vRun','vRes'].forEach(x=>$(x).classList.toggle('hide',x!==v));
+  $('crumb').textContent=v==='vUpload'?'New analysis':v==='vRun'?'Running':'Research note'; $('navNew').classList.toggle('on',v==='vUpload'); window.scrollTo(0,0);}
+$('navNew').onclick=$('again').onclick=()=>{show('vUpload');document.querySelectorAll('.ci').forEach(c=>c.classList.remove('on'));};
+
+$('go').onclick=async()=>{
+  if(!file) return; const narr=$('cl').classList.contains('on')&&claude;
+  $('runTitle').textContent=file.name.replace(/\.xlsx$/i,''); show('vRun'); $('err').classList.add('hide');
+  $('steps').innerHTML=STEPS.map(([k,t,d])=>`<div class="st ${k==='explain'&&!narr?'skip':''}" id="st_${k}"><div class="ic"></div><div><b>${t}</b><span>${k==='explain'&&!narr?'Skipped: summary turned off':d}</span></div><em id="tm_${k}"></em></div>`).join('');
+  const t0=performance.now(); const tick=setInterval(()=>$('clock').textContent=((performance.now()-t0)/1000).toFixed(1)+' s',100);
+  const res=await fetch('/api/analyse',{method:'POST',body:file,headers:{'X-Filename':encodeURIComponent(file.name),'X-Narrative':narr?'1':'0',
+    'X-Ke':(parseFloat($('ke').value)/100||.12).toString(),'X-Tg':(parseFloat($('tg').value)/100||.05).toString()}});
+  const j=await res.json(); if(!res.ok){clearInterval(tick);$('err').textContent=j.error;$('err').classList.remove('hide');return;}
+  const keys=STEPS.map(s=>s[0]).filter(k=>narr||k!=='explain');
+  // the display advances at most one stage every 550 ms, so fast runs are still readable; it never runs ahead of the server
+  let shown=0, last=0, state=null;
+  const paint=()=>{ keys.forEach((k,i)=>{$('st_'+k).className='st '+(i<shown?'ok':i===shown?'now':'');
+      if(i<shown&&state){const nx=keys[i+1]; const dt=(state.t[nx]??state.elapsed??0)-(state.t[k]??0); $('tm_'+k).textContent=Math.max(dt,0).toFixed(2)+' s';}});
+    $('barI').style.width=(100*shown/keys.length)+'%'; };
+  const loop=async()=>{ state=await (await fetch('/api/job/'+j.job)).json();
+    if(state.stage==='error'){clearInterval(tick);paint();$('err').textContent=state.error;$('err').classList.remove('hide');return;}
+    const serverDone=state.stage==='complete'?keys.length:Math.max(0,keys.indexOf(state.stage));
+    if(shown<serverDone&&performance.now()-last>550){shown++;last=performance.now();}
+    paint();
+    if(shown>=keys.length){clearInterval(tick);$('clock').textContent=`${state.elapsed.toFixed(2)} s compute`;
+      setTimeout(()=>{renderResult({...state.result,elapsed:state.elapsed}); loadHist(state.result.stem);},800); return;}
+    setTimeout(loop,120); };
+  loop();
+};
+
+function renderResult(r){
+  current=r; show('vRes');
+  $('rName').textContent=nice(r.company);
+  const up=r.median/r.price-1;
+  $('rMeta').textContent=(r.years?`FY${r.years[0]}–FY${r.years[1]} · `:'')+`Price ₹${fmt(r.price,2)} · WACC ${pct(r.wacc,1)}`+(r.elapsed?` · Analysed in ${r.elapsed.toFixed(1)} s`:'');
+  $('rBadge').innerHTML=`<span class="badge b-${ratingCls(r.rating)}">Forensic rating · ${r.rating}</span>`;
+  $('kpis').innerHTML=[['Red flags',r.flags,`${r.high_flags} high severity`],['Beneish M',fmt(r.beneish,2),r.beneish>-1.78?'Above −1.78 threshold':'Below −1.78 threshold'],
+    ['Piotroski F',`${r.piotroski} / 9`,r.piotroski>=7?'Strong':r.piotroski>=4?'Average':'Weak'],['Median value',`₹${fmt(r.median)}`,`${up>=0?'+':'−'}${Math.abs(up*100).toFixed(0)}% vs price`],
+    ['P(value > price)',pct(r.prob_above_price),'of 20,000 paths'],['Implied growth',r.implied_growth==null?'> 80%':pct(r.implied_growth,1),'priced in by the market']]
+    .map(([a,b,c])=>`<div class="kpi"><span>${a}</span><b>${b}</b><small>${c}</small></div>`).join('');
+  const h=encodeURIComponent(r.html), js=encodeURIComponent(r.json);
+  $('dl').innerHTML=`<a class="dlb" href="/reports/${h}?dl=1"><div class="fi" style="background:#0a2240">HTML</div><div><b>Research note</b><small>${r.html}</small></div></a>
+    <a class="dlb" href="/reports/${js}?dl=1"><div class="fi" style="background:#b08d47">JSON</div><div><b>Data file</b><small>${r.json}</small></div></a>
+    <a class="dlb" href="/powerbi.zip"><div class="fi" style="background:#c99a06">PBI</div><div><b>Power BI tables</b><small>7 CSV files · all companies</small></div></a>
+    <a class="dlb" href="/reports/${h}" target="_blank"><div class="fi" style="background:#3d4554">VIEW</div><div><b>Open full screen</b><small>New browser tab</small></div></a>`;
+  $('frame').src='/reports/'+h+'?t='+Date.now(); $('openFull').href='/reports/'+h;
+}
+
+async function loadHist(active){
+  const h=await (await fetch('/api/history')).json();
+  $('hist').innerHTML=h.length?h.map(x=>`<button class="ci ${x.stem===active?'on':''}" data-s="${x.stem}"><span class="d" style="background:${dotCol(x.rating)}"></span>
+    <span><div class="n">${short(x.company||x.stem)}</div><div class="m">${x.rating} · M ${fmt(x.beneish,2)}</div></span><span class="s">${x.flags} flags</span></button>`).join('')
+    :'<div class="empty">No companies analysed yet.</div>';
+  document.querySelectorAll('.ci').forEach(b=>b.onclick=()=>{document.querySelectorAll('.ci').forEach(c=>c.classList.remove('on'));b.classList.add('on');
+    renderResult(h.find(x=>x.stem===b.dataset.s));});
+}
+loadHist();
+// heartbeat: in desktop mode the app closes its server shortly after this window is closed
+setInterval(()=>fetch('/api/ping').catch(()=>{}),4000); fetch('/api/ping').catch(()=>{});
+</script>
+</body></html>

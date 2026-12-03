@@ -1,0 +1,223 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Paper Trail: How It Works</title>
+<link href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;600;700&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
+<style>
+@page{size:A4;margin:18mm 17mm 18mm 17mm}
+:root{--ink:#111827;--ink2:#3d4554;--ink3:#6b7280;--rule:#d5d9e0;--hair:#e8ebf0;--navy:#0a2240;--navy2:#123a66;--gold:#a8842c;--sky:#eef4fb}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font:10.5pt/1.55 "Source Sans 3","Segoe UI",sans-serif;color:var(--ink);font-feature-settings:"tnum" 1}
+.cover{height:257mm;display:flex;flex-direction:column;justify-content:space-between;break-after:page}
+.cover .top{border-top:6px solid var(--navy);padding-top:10mm}
+.eyebrow{font-size:8.5pt;font-weight:700;letter-spacing:.16em;text-transform:uppercase;color:var(--gold)}
+.cover h1{font:600 38pt/1.05 "Source Serif 4",Georgia,serif;color:var(--navy);margin:6mm 0 5mm;letter-spacing:-.01em}
+.cover .sub{font:italic 400 15pt/1.4 "Source Serif 4",Georgia,serif;color:var(--ink2);max-width:150mm}
+.cover .meta{border-top:1px solid var(--rule);padding-top:5mm;display:grid;grid-template-columns:repeat(3,1fr);gap:6mm;font-size:9pt;color:var(--ink3)}
+.cover .meta b{display:block;color:var(--ink);font-size:10.5pt;font-weight:600}
+.toc{margin-top:12mm} .toc div{display:flex;gap:6mm;padding:2.2mm 0;border-bottom:1px solid var(--hair);font-size:10.5pt}
+.toc span{color:var(--gold);font-weight:700;width:9mm}
+h2{font:600 17pt/1.2 "Source Serif 4",Georgia,serif;color:var(--navy);margin:9mm 0 4mm;padding-bottom:1.5mm;border-bottom:1px solid var(--navy);display:flex;gap:4mm;align-items:baseline;break-after:avoid}
+h2 .n{font:700 9pt "Source Sans 3";letter-spacing:.12em;color:var(--gold)}
+.rule{height:1px;background:var(--navy);margin-bottom:4mm}
+h3{font-size:9pt;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--navy);margin:5mm 0 2mm;break-after:avoid;break-inside:avoid}
+p{margin-bottom:3mm;text-align:justify;orphans:3;widows:3}
+h2+p,h2+.lead,h2+table,h2+.flow,h2+.two,h2+.steps,h2+h3{break-before:avoid}
+.lead{font:400 12pt/1.5 "Source Serif 4",Georgia,serif;color:var(--ink2)}
+table{width:100%;border-collapse:collapse;font-size:9.3pt;margin:2mm 0 4mm;break-inside:auto}
+th,td{padding:1.8mm 2mm;text-align:left;vertical-align:top;border-bottom:1px solid var(--hair)}
+thead th{font-size:8pt;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--navy);border-bottom:1.5px solid var(--navy)}
+tr{break-inside:avoid}
+td:first-child{font-weight:600;color:var(--navy);white-space:nowrap}
+code,.mono{font-family:"JetBrains Mono",Consolas,monospace;font-size:8.6pt}
+.cmd{background:#0a2240;color:#e6edf7;padding:3mm 4mm;margin:2mm 0 4mm;font-family:"JetBrains Mono",Consolas,monospace;font-size:8.8pt;white-space:pre-wrap;break-inside:avoid}
+.cmd .c{color:#8fa6c4}
+.flow{display:grid;grid-template-columns:repeat(5,1fr);gap:2.5mm;margin:4mm 0 5mm;break-inside:avoid}
+.step{border:1px solid var(--rule);border-top:3px solid var(--navy);padding:3mm;position:relative;background:#fff}
+.step .k{font-size:7.5pt;font-weight:700;letter-spacing:.12em;color:var(--gold)}
+.step b{display:block;font:600 11pt "Source Serif 4",serif;color:var(--navy);margin:1mm 0}
+.step p{font-size:8.6pt;line-height:1.4;text-align:left;margin:0;color:var(--ink2)}
+.box{border-left:4px solid var(--gold);background:#faf7ef;padding:3mm 4mm;margin:3mm 0 4mm;break-inside:avoid}
+.box.navy{border-color:var(--navy);background:var(--sky)}
+.steps{counter-reset:s;list-style:none;margin:2mm 0 4mm}
+.steps li{counter-increment:s;position:relative;padding:0 0 3mm 11mm;break-inside:avoid}
+.steps li:before{content:counter(s);position:absolute;left:0;top:0;width:7mm;height:7mm;border-radius:50%;background:var(--navy);color:#fff;font-weight:700;font-size:9pt;display:grid;place-items:center}
+.steps li b{color:var(--navy)}
+.f{font-family:"Source Serif 4",serif;font-style:italic}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:6mm}
+.pb{break-before:page}
+</style></head><body>
+
+<section class="cover">
+ <div class="top">
+  <div class="eyebrow">Technical documentation</div>
+  <h1>Paper Trail</h1>
+  <div class="sub">How the project works, what it is built with, and how to run it on any listed Indian company.</div>
+  <div class="toc">
+   <div><span>01</span>What the engine does</div><div><span>02</span>What it is built with</div><div><span>03</span>How the pieces fit together</div>
+   <div><span>04</span>The forensic screen: fifteen checks</div><div><span>05</span>The three academic scores</div><div><span>06</span>The valuation model</div>
+   <div><span>07</span>The Claude-written summary and its verification</div><div><span>08</span>How the engine was validated</div><div><span>09</span>How to run it</div><div><span>10</span>Limitations</div>
+  </div>
+ </div>
+ <div class="meta"><div>Author<b>Ashaaz Jeelani</b></div><div>Language<b>Python 3.11</b></div><div>Status<b>Working, 17 tests passing</b></div></div>
+</section>
+
+<h2><span class="n">01</span>What the engine does</h2>
+<p class="lead">The engine reads ten years of a company's financial statements from a single Screener.in Excel export and produces a research note that answers two questions: can the reported numbers be trusted, and what is the business worth relative to its share price.</p>
+<p>Reported profit is an accounting estimate, and it can be shaped by revenue recognition, capitalisation and provisioning choices. Operating cash flow is much harder to shape. Most stock screens nevertheless rank companies on profit, growth and valuation multiples alone, so a company whose earnings are drifting away from its cash can screen well right up to the point it fails. The engine closes that gap by running the checks a chartered accountant would run on the statements, and by placing those findings next to a valuation that states its uncertainty as a range rather than a single target price.</p>
+<h3>What a single run produces, for each company</h3>
+<table><thead><tr><th>Output</th><th>Contents</th></tr></thead><tbody>
+<tr><td>Research note (HTML)</td><td>Forensic rating, key data, a written investment summary, every red flag with the figures behind it, four charts, the score tables, the valuation distribution, a sensitivity grid and a ten-year ratio history. It opens in any browser and prints cleanly to PDF.</td></tr>
+<tr><td>Data file (JSON)</td><td>The same scores, flags and valuation results in machine-readable form, for comparing companies in Excel or Power BI.</td></tr>
+<tr><td>Console summary</td><td>One line per company, for example: <span class="mono">Power Grid: 1 flag, M −2.38, F 5, median value ₹211 vs price ₹268</span>.</td></tr>
+</tbody></table>
+
+<h2><span class="n">02</span>What it is built with</h2>
+<table><thead><tr><th>Component</th><th>What is used</th><th>Why</th></tr></thead><tbody>
+<tr><td>Data source</td><td>Screener.in "Export to Excel" (free account)</td><td>Ten years of P&amp;L, balance sheet, cash flow and year-end prices for any listed Indian company, in one consistent layout.</td></tr>
+<tr><td>Language</td><td>Python 3.11</td><td>Standard for quantitative finance; every calculation is readable and testable.</td></tr>
+<tr><td>pandas</td><td>Data tables</td><td>Holds each statement as a table of line items by year, so ratios are one line each.</td></tr>
+<tr><td>NumPy</td><td>Numerical work</td><td>Runs the 20,000 valuation simulations at once rather than in a loop.</td></tr>
+<tr><td>openpyxl</td><td>Excel reader</td><td>Reads the Screener workbook directly, with no manual copying.</td></tr>
+<tr><td>Anthropic SDK</td><td>Claude Opus 5.5</td><td>Drafts the written investment summary from the computed figures. Optional.</td></tr>
+<tr><td>pytest</td><td>Automated tests</td><td>Seventeen tests confirm the parser, the accounting identities, the answer key and the valuation maths.</td></tr>
+<tr><td>Report</td><td>HTML with inline SVG charts</td><td>One self-contained file per company; no server, no paid software.</td></tr>
+</tbody></table>
+<div class="box navy">Everything runs locally on a laptop. The only external call is the optional Claude summary, which sends the computed figures (not the raw workbook) to the API.</div>
+
+<h2><span class="n">03</span>How the pieces fit together</h2>
+<div class="flow">
+ <div class="step"><div class="k">STEP 1</div><b>Parse</b><p>Read the "Data Sheet" tab by label and build the three statements for ten years.</p></div>
+ <div class="step"><div class="k">STEP 2</div><b>Screen</b><p>Compute ratios, run fifteen red-flag checks and three academic scores.</p></div>
+ <div class="step"><div class="k">STEP 3</div><b>Value</b><p>Calibrate a DCF to the company's history and run it 20,000 times.</p></div>
+ <div class="step"><div class="k">STEP 4</div><b>Explain</b><p>Claude drafts a summary; every figure in it is checked against the data.</p></div>
+ <div class="step"><div class="k">STEP 5</div><b>Report</b><p>Render the research note and the data file.</p></div>
+</div>
+<table><thead><tr><th>File</th><th>Role</th></tr></thead><tbody>
+<tr><td class="mono">eqf/screener.py</td><td>Finds each block of the Screener sheet (P&amp;L, balance sheet, cash flow, prices, shares) by its label rather than by row number, so small layout changes do not break it. Blank cells for a line such as borrowings are read as nil; blank prices are read as missing.</td></tr>
+<tr><td class="mono">eqf/forensics.py</td><td>Ratio analysis, the Piotroski, Beneish and Altman scores, and the fifteen red-flag checks. Each flag carries a severity and a sentence of evidence with the actual figures.</td></tr>
+<tr><td class="mono">eqf/valuation.py</td><td>Input calibration, company-specific WACC, the ten-year DCF, the Monte Carlo layer, the reverse DCF and the sensitivity grid.</td></tr>
+<tr><td class="mono">eqf/narrative.py</td><td>Builds the fact sheet sent to Claude, calls the API, and verifies every number in the reply.</td></tr>
+<tr><td class="mono">eqf/report.py</td><td>Renders the institutional-format research note with its exhibits and tables.</td></tr>
+<tr><td class="mono">eqf/__main__.py</td><td>The command line: <span class="mono">python -m eqf &lt;files&gt; [options]</span>.</td></tr>
+<tr><td class="mono">samples/make_samples.py</td><td>Generates the two fictional test companies and the answer key.</td></tr>
+<tr><td class="mono">tests/test_engine.py</td><td>The seventeen automated tests.</td></tr>
+<tr><td class="mono">run.ps1 / .bat</td><td>The one-click launcher described in section 09.</td></tr>
+</tbody></table>
+
+<h2><span class="n">04</span>The forensic screen: fifteen checks</h2>
+<p>Each check compares figures across years, because manipulation is a change in behaviour, not a single number. A check that fires adds a flag of medium or high severity; the forensic rating is <b>high risk</b> with two or more high flags, <b>elevated</b> with one high flag or three or more flags, and <b>low</b> otherwise.</p>
+<table><thead><tr><th>Check</th><th>What it looks for</th><th>Fires when</th></tr></thead><tbody>
+<tr><td>Cash conversion</td><td>Profit that does not become cash</td><td>Five-year operating cash flow is below 70% of five-year net profit (high below 40%)</td></tr>
+<tr><td>Debtor days</td><td>Sales booked but not collected</td><td>Debtor days are over 75 and up more than 40% in three years</td></tr>
+<tr><td>Inventory days</td><td>Stock building up unsold</td><td>Inventory days are over 90 and up more than 40% in three years</td></tr>
+<tr><td>Other income</td><td>Profit propped up outside operations</td><td>Other income exceeds 25% of profit before tax (high above 40%)</td></tr>
+<tr><td>CWIP build-up</td><td>Costs parked in projects that never finish</td><td>Capital work in progress exceeds 30% of net block and grew 1.5x in three years</td></tr>
+<tr><td>Debt vs sales</td><td>Borrowing to fund a gap the business does not close</td><td>Borrowings grew over 1.5x in five years and more than 1.5x faster than sales</td></tr>
+<tr><td>Tax rate</td><td>Profits that are not taxed like profits</td><td>Average effective tax rate over five years is below 15%</td></tr>
+<tr><td>Dilution</td><td>Equity raised to cover cash needs</td><td>Share count rose more than 10% in five years</td></tr>
+<tr><td>Dividends without cash</td><td>Payouts funded by debt or new equity</td><td>A dividend was paid in a year with negative operating cash flow</td></tr>
+<tr><td>Profit vs cash flow</td><td>Profit rising while cash falls</td><td>Profit is up, five-year conversion is below 90%, and the two moved apart for two years running</td></tr>
+<tr><td>Soft assets</td><td>Hard-to-verify balances growing</td><td>Other assets outside receivables, inventory and cash exceed 10% of total assets and grew 1.5x as a share in five years</td></tr>
+<tr><td>Interest cover</td><td>Debt the business struggles to service</td><td>EBIT covers interest fewer than 2 times (high below 1.2)</td></tr>
+<tr><td>Beneish M-score</td><td>Statistical sign of manipulation</td><td>M-score above −1.78</td></tr>
+<tr><td>Beneish history</td><td>Past manipulation signals in years before the latest</td><td>M-score above −1.78 in any earlier year while the latest year is below it</td></tr>
+<tr><td>Altman Z''</td><td>Risk of financial distress</td><td>Z''-score below 4.35</td></tr>
+</tbody></table>
+
+<h2><span class="n">05</span>The three academic scores</h2>
+<div class="two"><div>
+<h3>Beneish M-score (1999)</h3>
+<p>Estimates the probability of earnings manipulation from eight year-on-year indices: receivables relative to sales (DSRI), gross margin (GMI), asset quality (AQI), sales growth (SGI), depreciation rate (DEPI), overheads relative to sales (SGAI), accruals relative to assets (TATA) and leverage (LVGI).</p>
+<p class="f">M = −4.84 + 0.920 DSRI + 0.528 GMI + 0.404 AQI + 0.892 SGI + 0.115 DEPI − 0.172 SGAI + 4.679 TATA − 0.327 LVGI</p>
+<p>A score above −1.78 marks a likely manipulator.</p>
+<h3>Piotroski F-score (2000)</h3>
+<p>Nine pass-or-fail tests of financial strength, one point each: positive ROA, positive operating cash flow, improving ROA, cash flow above profit, falling leverage, improving liquidity, no new shares, improving gross margin and improving asset turnover. Eight or nine is strong; two or fewer is weak.</p>
+</div><div>
+<h3>Altman Z''-score, emerging markets (2005)</h3>
+<p class="f">Z'' = 3.25 + 6.56 X1 + 3.26 X2 + 6.72 X3 + 1.05 X4</p>
+<p>X1 is working capital to assets, X2 retained earnings to assets, X3 EBIT to assets and X4 book equity to liabilities. Above 5.85 is safe and below 4.35 is distress.</p>
+<div class="box">Altman measures default risk, not earnings quality. In testing, the fictional fraud company stayed in Altman's safe zone throughout while Beneish and nine other checks fired. The scores are designed to be read together.</div>
+<h3>Proxies used</h3>
+<p>Screener's balance sheet is condensed, so current assets are taken as receivables, inventory and cash; current liabilities as "Other Liabilities"; and capex as the change in net block and CWIP plus depreciation. Every report lists these proxies.</p>
+</div></div>
+
+<h2><span class="n">06</span>The valuation model</h2>
+<h3>Inputs calibrated to the company</h3>
+<table><thead><tr><th>Input</th><th>How it is set</th></tr></thead><tbody>
+<tr><td>Revenue growth</td><td>Five-year sales CAGR, fading in a straight line to the terminal rate over ten years. Its volatility is the standard deviation of annual growth.</td></tr>
+<tr><td>Operating margin</td><td>Median five-year EBIT margin, excluding other income, so the business is valued on its operations.</td></tr>
+<tr><td>Reinvestment</td><td>Net capex plus change in working capital, per rupee of new sales, over five years.</td></tr>
+<tr><td>Cost of debt</td><td>Interest divided by average borrowings, from the company's own accounts.</td></tr>
+<tr><td>WACC</td><td><span class="f">WACC = E/(D+E) × k<sub>e</sub> + D/(D+E) × k<sub>d</sub> × (1 − t)</span>, using market capitalisation and book debt as weights. The cost of equity defaults to 12% and can be changed.</td></tr>
+<tr><td>Terminal value</td><td>Gordon growth at 5%, with reinvestment set by the company's own return on capital (between WACC and 40%), so asset-light businesses are not charged for capital they do not need.</td></tr>
+<tr><td>Net debt</td><td>Borrowings less cash and investments, subtracted to reach equity value per share.</td></tr>
+</tbody></table>
+<h3>Three views of value</h3>
+<p><b>Monte Carlo.</b> The DCF runs 20,000 times, drawing growth, margin, WACC and terminal growth from distributions centred on the calibrated inputs. The report shows the 10th, 50th and 90th percentiles and the probability that the stock is worth more than its price. <b>Reverse DCF.</b> A bisection search finds the starting growth rate that makes the DCF equal the current price, which states what the market is assuming. <b>Sensitivity.</b> A grid of base-case values for WACC plus or minus two points against terminal growth from 4% to 6%.</p>
+
+<h2><span class="n">07</span>The Claude-written summary and its verification</h2>
+<p>Language models are fluent but can state numbers that are not in their source. In a financial document that is unacceptable, so the summary is built in a way that makes invented figures detectable.</p>
+<ol class="steps">
+<li><b>Facts only.</b> Claude receives a JSON sheet of the computed figures (statements, scores, flags with evidence, valuation results), not the workbook, and is told to use no other numbers.</li>
+<li><b>Extraction.</b> Every number in the reply is extracted with a pattern match.</li>
+<li><b>Matching.</b> Each number must match a figure in the fact sheet, allowing only for rounding. Years in the coverage period and small counting words are allowed.</li>
+<li><b>One rewrite.</b> If any figure cannot be traced, Claude is shown the offending figures and asked to rewrite using the facts only.</li>
+<li><b>Disclosure.</b> The report states the result, for example "All 39 figures in this summary were checked against the computed data", or lists any figure that still could not be traced.</li>
+</ol>
+<div class="box navy">In testing, the checker flagged "₹2,100 crore" in a hand-written sentence because the true figure was ₹2,056 crore. All Claude summaries produced so far have passed with every figure traced.</div>
+
+<h2><span class="n">08</span>How the engine was validated</h2>
+<h3>Planted answer key</h3>
+<p>Two fictional companies were generated in Screener's exact layout, with every balance sheet balancing and every cash flow tying to the change in cash.</p>
+<table><thead><tr><th>Company</th><th>Built as</th><th>Result</th></tr></thead><tbody>
+<tr><td>Northwind Industries</td><td>A clean manufacturer growing steadily</td><td>0 flags; Beneish below −1.78 in every year</td></tr>
+<tr><td>Mirage Textiles</td><td>Clean until FY2020; from FY2021 books revenue it never collects, capitalises costs, borrows to cover the gap, pays dividends without cash and issues shares</td><td>All 11 planted flags found; Beneish crosses −1.78 in FY2021, the year the manipulation starts</td></tr>
+</tbody></table>
+<h3>Real companies</h3>
+<p>Running the engine on HDFC Asset Management and Power Grid Corporation exposed problems the test data could not: a debt-free company crashed the debt chart, blank early prices were read as zero, a single 12.5% discount rate undervalued a debt-funded utility, margins were capped below an asset manager's 79%, and a cash-rich utility was wrongly flagged for profit and cash moving apart. Each was fixed and is now covered by the tests. After the fixes, Power Grid carries one flag (an 11% effective tax rate, consistent with infrastructure tax holidays) and a median value of ₹211 against a price of ₹268.</p>
+
+<h2 class="pb"><span class="n">09</span>How to run it</h2>
+<h3>The quick way</h3>
+<ol class="steps">
+<li><b>Export the data.</b> Log in to screener.in, open a company page and click <b>Export to Excel</b>.</li>
+<li><b>Save it</b> in the project's data folder: <span class="mono">C:\Users\user\Claude\equity-forensics\data</span>. Add as many companies as you like.</li>
+<li><b>Double-click</b> <span class="mono">Run Paper Trail (batch).bat</span> in the project folder. On first use it installs the Python packages it needs, finds your API key, analyses every file in the data folder, and opens each finished report in the browser.</li>
+</ol>
+<h3>The manual way (PowerShell)</h3>
+<div class="cmd"><span class="c"># go to the project</span>
+cd C:\Users\user\Claude\equity-forensics
+
+<span class="c"># one-time setup</span>
+python -m pip install -r requirements.txt
+
+<span class="c"># optional: key for the Claude summary</span>
+$env:ANTHROPIC_API_KEY = "your-key-here"
+
+<span class="c"># analyse every company in the data folder</span>
+python -m eqf data\*.xlsx --narrative</div>
+<h3>Options</h3>
+<table><thead><tr><th>Option</th><th>Effect</th><th>Default</th></tr></thead><tbody>
+<tr><td class="mono">--narrative</td><td>Adds the Claude-written summary (needs an API key)</td><td>Off</td></tr>
+<tr><td class="mono">--ke 0.11</td><td>Cost of equity used to build the WACC</td><td>12%</td></tr>
+<tr><td class="mono">--tg 0.06</td><td>Terminal growth rate</td><td>5%</td></tr>
+<tr><td class="mono">--wacc 0.10</td><td>Overrides the computed WACC entirely</td><td>Computed</td></tr>
+<tr><td class="mono">--out folder</td><td>Where reports are written</td><td>reports</td></tr>
+</tbody></table>
+<h3>Checking the engine</h3>
+<div class="cmd"><span class="c"># rebuild the two fictional test companies and the answer key</span>
+python samples\make_samples.py
+
+<span class="c"># run all seventeen tests</span>
+python -m pytest -q</div>
+<h3>Folder map</h3>
+<table><thead><tr><th>Folder</th><th>Contents</th></tr></thead><tbody>
+<tr><td class="mono">data/</td><td>Your Screener exports (kept out of version control)</td></tr>
+<tr><td class="mono">reports/</td><td>Generated research notes (.html) and data files (.json)</td></tr>
+<tr><td class="mono">eqf/</td><td>The engine's source code</td></tr>
+<tr><td class="mono">samples/</td><td>The fictional test companies and the answer key</td></tr>
+<tr><td class="mono">tests/</td><td>Automated tests</td></tr>
+<tr><td class="mono">docs/</td><td>This document</td></tr>
+</tbody></table>
+
+<h2><span class="n">10</span>Limitations</h2>
+<p>Contingent liabilities, related-party transactions, pledged promoter shares and auditor remarks are not in the Screener export, so they are not checked. Banks and NBFCs report on a different basis and need a separate model. The cost of equity is an assumption rather than an estimate from market data, and the valuation is only as good as ten years of history is a guide to the next ten. The report is an analytical exercise and not investment advice.</p>
+</body></html>
