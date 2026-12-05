@@ -106,9 +106,23 @@ def _ticks(lo, hi, n=4):
         if span / (step * m) <= n:
             step *= m; break
     start = math.floor(lo / step) * step
-    return [start + i * step for i in range(int((hi - start) / step) + 2) if start + i * step <= hi + 1e-9]
+    count = min(int((hi - start) / step) + 2, 40)      # never more than 40 ticks, whatever the numbers
+    return [start + i * step for i in range(count) if start + i * step <= hi + 1e-9]
 
 
+def _chart_guard(fn):
+    """A chart that cannot be drawn (for example every value missing) shows a note instead of stopping the report."""
+    import functools
+    @functools.wraps(fn)
+    def wrap(*a, **k):
+        try:
+            return fn(*a, **k)
+        except Exception:
+            return '<p class="intro" style="color:var(--ink3)">Chart not available: the data for it is missing or not meaningful for this company.</p>'
+    return wrap
+
+
+@_chart_guard
 def bars(years, series, fmt=lambda v: f"{v:,.0f}", h=220):
     W, P = 470, dict(l=48, r=6, t=8, b=24)
     vals = [v for _, _, s in series for v in s if v == v] or [0]
@@ -133,6 +147,7 @@ def bars(years, series, fmt=lambda v: f"{v:,.0f}", h=220):
     return (f'<div class="legend">{leg}</div>' if leg else "") + "".join(out)
 
 
+@_chart_guard
 def line(years, vals, fmt=lambda v: f"{v:,.0f}", threshold=None, thr_label="", h=220, hot=None):
     W, P = 470, dict(l=48, r=12, t=14, b=24)
     vv = [v for v in vals if v == v] or [0]
@@ -161,6 +176,7 @@ def line(years, vals, fmt=lambda v: f"{v:,.0f}", threshold=None, thr_label="", h
     return "".join(out)
 
 
+@_chart_guard
 def histogram(mc, price, h=230):
     W, P = 970, dict(l=16, r=16, t=30, b=30)
     hist, edges = mc["hist"], mc["edges"]

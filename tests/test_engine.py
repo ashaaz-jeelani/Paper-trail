@@ -112,3 +112,9 @@ def test_beneish_history_flag_only_when_latest_is_clean():
     for name in ("mirage", "northwind"):
         keys = {f.key for f in F.red_flags(load(SAMPLES / f"{name}.xlsx"))}
         assert "beneish_history" not in keys
+
+
+def test_operating_companies_are_not_treated_as_banks():
+    from eqf.pipeline import is_financial
+    for f in ("samples/mirage.xlsx", "samples/northwind.xlsx"):
+        assert not is_financial(load(f))

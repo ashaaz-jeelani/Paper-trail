@@ -8,10 +8,34 @@ from . import forensics, powerbi, report, valuation
 from .screener import load
 
 
+class UnsupportedCompany(ValueError):
+    """Raised for businesses the industrial model does not fit (banks, NBFCs)."""
+
+
+def is_financial(c) -> bool:
+    """Banks and NBFCs: no receivables or inventory, and balance sheets funded several times over by
+    deposits and borrowings. The forensic checks and the DCF assume an operating company, so they do not apply."""
+    import re
+    if re.search(r"\bBANK\b", c.name.upper()):
+        return True
+    y3 = c.years[-3:]
+    try:
+        no_wc = float(c.get("receivables")[y3].abs().sum()) == 0 and float(c.get("inventory")[y3].abs().sum()) == 0
+        last = c.years[-1]
+        equity = float(c.get("equity_capital")[last] + c.get("reserves")[last])
+        levered = equity > 0 and float(c.get("borrowings")[last]) > 3 * equity
+    except KeyError:
+        return False
+    return no_wc and levered
+
+
 def analyse(path, out="reports", ke=0.12, tg=0.05, wacc=None, narrative=False, on_stage=lambda s: None) -> dict:
     out = Path(out); out.mkdir(parents=True, exist_ok=True)
     on_stage("parse")
     c = load(path)
+    if is_financial(c):
+        raise UnsupportedCompany(f"{c.name} is a bank or NBFC. Paper Trail's checks and valuation are built for operating "
+                                 "companies (manufacturing, IT, retail, services), so it does not analyse lenders yet.")
     on_stage("screen")
     s = forensics.summary(c)
     on_stage("value")

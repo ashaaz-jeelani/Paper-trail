@@ -40,33 +40,80 @@ def _safe(name: str) -> str:
 
 
 def _refresh_powerbi(params):
+    from .pipeline import is_financial
     pairs = []
     for f in sorted(DATA.glob("*.xlsx")):
-        if f.stem not in CACHE:
-            c = load(f)
-            CACHE[f.stem] = (c, valuation.run(c, ke=params["ke"], terminal_g=params["tg"]))
-        pairs.append(CACHE[f.stem])
+        try:
+            if f.stem not in CACHE:
+                c = load(f)
+                if is_financial(c):
+                    continue
+                CACHE[f.stem] = (c, valuation.run(c, ke=params["ke"], terminal_g=params["tg"]))
+            pairs.append(CACHE[f.stem])
+        except Exception:                    # one bad file must never block the dashboard for the others
+            _log(f.name, "skipped in Power BI refresh")
     if pairs:
         powerbi.export(pairs, PBI)
 
 
+def _log(name, text):
+    try:
+        with open(ROOT / "papertrail.log", "a", encoding="utf-8") as log:
+            log.write(f"\n[{time.strftime('%Y-%m-%d %H:%M:%S')}] {name}\n{text}\n")
+    except OSError:
+        pass
+
+
+# how long a stage may run before the analysis is stopped (seconds since the last progress)
+STAGE_LIMIT = {"explain": 300}
+DEFAULT_LIMIT = 90
+
+
 def _run(job_id, path, params):
+    import multiprocessing as mp
+    import queue as _q
+    from . import worker
     job = JOBS[job_id]
     def stage(s):
         job["stage"] = s; job["done"].append(s) if s not in job["done"] else None; job["t"][s] = time.time() - job["t0"]
+    def fail(msg, detail=""):
+        _log(path.name, detail or msg)
+        job.update(stage="error", error=msg)
     try:
         with RUN_LOCK:                       # one analysis at a time: uploads made in quick succession queue up
             job["t0"] = time.time()
-            r = analyse(path, REPORTS, ke=params["ke"], tg=params["tg"], narrative=params["narrative"], on_stage=stage)
+            ctx = mp.get_context("spawn")
+            q = ctx.Queue()
+            p = ctx.Process(target=worker.run, args=(str(path), {**params, "reports": str(REPORTS)}, q), daemon=True)
+            p.start()
+            last, cur, r = time.time(), "parse", None
+            while True:
+                try:
+                    kind, *rest = q.get(timeout=1)
+                except _q.Empty:
+                    if not p.is_alive():
+                        return fail("The analysis stopped unexpectedly. Try again; if it repeats, the file may be damaged.")
+                    if time.time() - last > STAGE_LIMIT.get(cur, DEFAULT_LIMIT):
+                        p.terminate()
+                        return fail(f"Stopped: the '{cur}' step took too long, so Paper Trail cancelled it. "
+                                    "Banks, NBFCs and insurers are not supported; other companies normally finish in under a minute.")
+                    continue
+                if kind == "stage":
+                    cur, last = rest[0], time.time(); stage(cur)
+                elif kind == "done":
+                    r = rest[0]; break
+                else:
+                    if path.exists() and "bank or NBFC" in rest[0]:
+                        path.unlink(missing_ok=True)      # keep unsupported files out of the coverage and Power BI data
+                    return fail(rest[0], rest[1])
+            p.join(5)
             with LOCK:
                 CACHE[r["stem"]] = (r.pop("_company"), r.pop("_val"))
                 stage("powerbi"); _refresh_powerbi(params)
         job.update(stage="complete", result=r, elapsed=time.time() - job["t0"])
     except Exception as e:  # surface problems on the page and in the log instead of failing silently
         import traceback
-        with open(ROOT / "papertrail.log", "a", encoding="utf-8") as log:
-            log.write(f"\n[{time.strftime('%Y-%m-%d %H:%M:%S')}] {path.name}\n{traceback.format_exc()}")
-        job.update(stage="error", error=f"{type(e).__name__}: {e}")
+        fail(f"{type(e).__name__}: {e}", traceback.format_exc())
 
 
 def _history():
